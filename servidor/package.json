@@ -1,0 +1,13 @@
+{
+  "name": "pokemon-tcg-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor do modo online do Pokémon TCG (edição web)",
+  "main": "servidor.js",
+  "scripts": {
+    "start": "node servidor.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

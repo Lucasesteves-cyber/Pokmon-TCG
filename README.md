@@ -1,4 +1,4 @@
-# Pokémon TCG — Java Edition
+# Pokémon TCG — Java + Web
 
 Um jogo de cartas colecionáveis (TCG) inspirado no card game oficial de Pokémon, feito inteiramente em **Java puro** (sem bibliotecas externas), com interface gráfica em **Swing** e integração em tempo real com a **PokeAPI**.
 
@@ -6,12 +6,74 @@ Projeto desenvolvido como exercício de Programação Orientada a Objetos, evolu
 
 ---
 
-## 📁 Estrutura de pastas (pacotes)
+## 🗺️ O repositório
+
+```
+repo-git/
+├── java/    → versão original em Java/Swing (a que foi entregue na disciplina)
+├── docs/      → versão web, jogável no navegador (publicada pelo GitHub Pages)
+├── servidor/  → servidor do modo online (Node.js), para rodar num PC da casa
+└── README.md
+```
+
+## 🌐 Versão web (`docs/`)
+
+A versão web reescreve o jogo em JavaScript com a mesma organização da versão Java: cada pacote virou um arquivo.
+
+```
+docs/
+├── index.html          → abre o jogo (dois cliques, não precisa instalar nada)
+├── css/estilo.css
+└── js/
+    ├── regras.js       → TODOS os números ajustáveis do jogo (prêmios, custos, fraquezas, cartas de Treinador)
+    ├── excecoes.js     → JogadaInvalidaException, BaralhoVazioException, PokeApiException
+    ├── eventos.js      → Observer (TipoEvento, EventoJogo)
+    ├── modelo.js       → Carta, CartaPokemon, CartaEnergia, CartaTreinador, TabelaDeTipos, Jogador
+    ├── efeitos.js      → Strategy (Poção, Cura Total, Troca, Evolução Rápida, Null Object)
+    ├── fabrica.js      → times prontos, CartaPokemonFactory, BaralhosPadrao
+    ├── servicos.js     → PokeApiCliente
+    ├── persistencia.js → HistoricoPartidas (salvo no navegador)
+    ├── util.js
+    ├── main.js         → ponto de entrada
+    └── ui/             → carta-visual.js, componentes.js, telas.js, partida.js, bot.js
+```
+
+**Como rodar:** abra `docs/index.html` no navegador. Para publicar para todo mundo: no GitHub, *Settings → Pages → Deploy from a branch → main / docs*.
+
+**O que mudou em relação ao Java** (para deixar as partidas mais longas e estratégicas):
+- **Custo de energia no ataque:** ataques de até 40 de dano custam 1 energia, os mais fortes custam 2. As bolinhas douradas embaixo da carta mostram o custo.
+- **Prêmios de verdade:** 3 cartas saem do topo do baralho viradas para baixo; cada nocaute dá uma delas para a sua mão (no Java eram 2 Troféus sem efeito).
+- **Tabela de fraquezas ampliada:** o triângulo Água > Fogo > Planta continua, e os outros tipos (Elétrico, Terra, Psíquico...) também têm vantagens no time customizado.
+- **Sem Ativo, um Pokémon do Banco sobe de graça.**
+- **Bot mais esperto:** evolui o Banco também, se cura, prepara energia no Pokémon mais forte e recua quando o Ativo não consegue atacar.
+- **Modo 2 jogadores:** tela de "passe o aparelho" entre os turnos, para não ver a mão do outro.
+
+Para ajustar o equilíbrio, mude os números em `docs/js/regras.js`.
+
+## 📡 Modo online (`servidor/`)
+
+Cada jogador no seu aparelho (celular, notebook...), na mesma rede Wi-Fi. Um computador da casa fica ligado como servidor: ele entrega o jogo para os aparelhos e é o **juiz** da partida. Os jogadores só mandam as jogadas ("anexar energia no Pokémon 2"), e o servidor aplica as regras e devolve a mesa para os dois, então ninguém consegue trapacear pelo navegador.
+
+O servidor **não tem uma cópia das regras**: ele carrega os mesmos arquivos do navegador (`docs/js/modelo.js`, `efeitos.js`, `acoes.js`...). As jogadas passam pela função `aplicarAcao` (`docs/js/acoes.js`), a mesma usada no modo offline.
+
+**Ligar o servidor (Windows):**
+1. Instale o Node.js (versão LTS) em https://nodejs.org — só na primeira vez.
+2. Dê dois cliques em `servidor/iniciar-servidor.bat`. Na primeira vez ele instala o que precisa (`npm install`).
+3. Se o Windows perguntar sobre o Firewall, permita em **redes privadas**.
+4. A janela mostra o endereço para os outros aparelhos, tipo `http://192.168.0.15:3000`. Deixe a janela aberta.
+
+**Jogar:** nos aparelhos, abra esse endereço no navegador → **Jogar online** → escolha o time. Um toca em **Criar sala** e passa o código de 4 letras; o outro digita o código e toca em **Entrar na sala**.
+
+Pelo terminal, o mesmo: `cd servidor`, `npm install` (uma vez) e `npm start`.
+
+---
+
+## 📁 Estrutura de pastas da versão Java (pacotes)
 
 O código é organizado em 8 pacotes Java, por responsabilidade, e os testes ficam numa pasta separada com os mesmos pacotes:
 
 ```
-Projeto - Teste/
+java/
 ├── modelo/        → Carta, CartaPokemon, CartaEnergia, CartaTreinador, Jogador, TabelaDeTipos
 ├── efeitos/       → EfeitoTreinador (Strategy) e as estratégias concretas, EfeitoTreinadorRegistro,
 │                    TipoAlvo, ParametrosEfeito
@@ -30,7 +92,7 @@ Projeto - Teste/
 
 ## 🎮 Como rodar
 
-Pré-requisitos: **JDK 17+** instalado. Rode tudo a partir da pasta `Projeto - Teste`.
+Pré-requisitos: **JDK 17+** instalado. Rode tudo a partir da pasta `java`.
 
 **Jeito mais fácil (Windows):** dê dois cliques em `rodar.bat`.
 
@@ -265,7 +327,7 @@ São **55 testes** em `teste/`, organizados nos mesmos pacotes do código. Cada 
 
 **Como rodar os testes (Windows):** dê dois cliques em `rodar-testes.bat`.
 
-**Pelo terminal** (na pasta `Projeto - Teste`; no Linux/Mac troque `\` por `/`):
+**Pelo terminal** (na pasta `java`; no Linux/Mac troque `\` por `/`):
 
 ```bash
 javac -encoding UTF-8 -d bin -cp lib\junit-platform-console-standalone-1.11.4.jar modelo\*.java efeitos\*.java eventos\*.java excecoes\*.java fabrica\*.java persistencia\*.java servicos\*.java ui\*.java teste\modelo\*.java teste\efeitos\*.java teste\fabrica\*.java teste\persistencia\*.java teste\servicos\*.java
@@ -280,13 +342,13 @@ java -jar lib\junit-platform-console-standalone-1.11.4.jar execute --class-path 
 
 ## 📚 Javadoc
 
-Todas as classes e métodos públicos têm Javadoc. Para gerar a documentação em HTML (na pasta `docs/`, que não vai para o GitHub):
+Todas as classes e métodos públicos têm Javadoc. Para gerar a documentação em HTML (na pasta `java/javadoc/`, que não vai para o GitHub):
 
 ```bash
-javadoc -encoding UTF-8 -charset UTF-8 -d docs -sourcepath . -subpackages modelo:efeitos:eventos:excecoes:fabrica:persistencia:servicos:ui
+javadoc -encoding UTF-8 -charset UTF-8 -d javadoc -sourcepath . -subpackages modelo:efeitos:eventos:excecoes:fabrica:persistencia:servicos:ui
 ```
 
-Depois é só abrir `docs/index.html` no navegador.
+Depois é só abrir `java/javadoc/index.html` no navegador.
 
 ---
 

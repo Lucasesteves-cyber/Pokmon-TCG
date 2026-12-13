@@ -1,4 +1,9 @@
 bin/
 *.class
-docs/
 dados/
+java/javadoc/
+
+# arquivos gerados por ferramentas, ficam so no PC
+graphify-out/
+Claude outputs/
+node_modules/

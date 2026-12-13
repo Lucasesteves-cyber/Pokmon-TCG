@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pokémon TCG — edição web</title>
+<meta name="claude:search" content="Jogo de cartas Pokémon TCG no navegador, feito como projeto de Programação Orientada a Objetos. O jogador monta um time (Água, Fogo, Planta ou customizado pela PokeAPI), tira cara ou coroa e enfrenta um Bot ou um amigo no mesmo aparelho. O tabuleiro é um tapete azul-escuro com cartas de moldura amarela, barras de vida e bolinhas de energia. Parecido com o Pokémon Trading Card Game.">
+<meta name="description" content="Pokémon TCG jogável no navegador: monte seu time, tire cara ou coroa e enfrente o Bot ou um amigo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div id="app"><div class="tela menu"><div class="menu-esq"><h1>Pokémon TCG<span>edição web</span></h1><p>Carregando o jogo…</p></div><div class="menu-dir"></div></div></div>
+<div id="toasts" aria-live="polite"></div>
+<div id="modal" hidden></div>
+
+<!-- A ordem importa: cada arquivo usa o que foi carregado antes dele. -->
+<script src="js/util.js"></script>
+<script src="js/regras.js"></script>
+<script src="js/excecoes.js"></script>
+<script src="js/eventos.js"></script>
+<script src="js/modelo.js"></script>
+<script src="js/efeitos.js"></script>
+<script src="js/fabrica.js"></script>
+<script src="js/acoes.js"></script>
+<script src="js/servicos.js"></script>
+<script src="js/persistencia.js"></script>
+<script src="js/ui/carta-visual.js"></script>
+<script src="js/ui/componentes.js"></script>
+<script src="js/ui/telas.js"></script>
+<script src="js/ui/partida.js"></script>
+<script src="js/ui/bot.js"></script>
+<script src="js/ui/online.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
