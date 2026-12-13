@@ -83,24 +83,30 @@ async function fluxoOnline() {
 function telaSala(nome, comp) {
   let salvo = '';
   try { salvo = localStorage.getItem('ptcg-servidor') || ''; } catch { /* sem localStorage */ }
-  const padrao = location.protocol === 'http:' ? location.host : salvo;
+  // Aberto pelo endereço do notebook (http://192.168...:3000): o servidor é ele mesmo, não precisa perguntar.
+  const peloServidor = location.protocol === 'http:';
+  const padrao = peloServidor ? location.host : salvo;
   app.innerHTML = `<div class="tela passo"><h2>Jogar online</h2>
-    <p class="dica">O notebook servidor precisa estar ligado, e os aparelhos na mesma rede Wi-Fi.</p>
+    <p class="dica">Crie uma sala ou entre com o código que o outro jogador te passou.</p>
     ${location.protocol === 'https:' ? '<p class="aviso">Por aqui (site com https) o navegador bloqueia a conexão com o notebook. Abra o jogo pelo endereço que o servidor mostra, tipo http://192.168.0.15:3000.</p>' : ''}
     <div class="sala">
-      <label>Endereço do servidor<input id="srv" value="${esc(padrao)}" placeholder="192.168.0.15:3000" autocomplete="off" inputmode="url"></label>
-      <button class="btn" id="criar">Criar uma sala<small>e passar o código para o outro</small></button>
-      <div class="sala-ou">ou</div>
+      <label ${peloServidor ? 'hidden' : ''} id="campo-srv">Endereço do servidor<input id="srv" value="${esc(padrao)}" placeholder="192.168.0.15:3000" autocomplete="off" inputmode="url"></label>
       <div class="sala-entrar"><input id="cod" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da sala"><button class="btn" id="entrar">Entrar na sala</button></div>
+      <div class="sala-ou">ou</div>
+      <button class="btn" id="criar">Criar uma sala<small>e passar o código para o outro</small></button>
       <p class="erro-txt" id="err"></p>
+      ${peloServidor ? `<p class="sala-srv">Servidor: ${esc(location.host)} · <button class="link" id="trocar-srv">trocar</button></p>` : ''}
     </div>
     <button class="btn fraco" id="voltar">Voltar ao menu</button></div>`;
+  const trocar = $('#trocar-srv');
+  if (trocar) trocar.onclick = () => { $('#campo-srv').hidden = false; trocar.parentElement.hidden = true; $('#srv').focus(); };
+  if (peloServidor) $('#cod').focus();
   $('#cod').oninput = e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); };
   $('#voltar').onclick = () => { Online.sair(); telaMenu(); };
   const ir = async msg => {
     const err = $('#err'); err.textContent = '';
     const end = $('#srv').value.trim().replace(/^(https?|wss?):\/\//, '').replace(/\/.*$/, '');
-    if (!end) { err.textContent = 'Digite o endereço que aparece na janela do servidor.'; return; }
+    if (!end) { $('#campo-srv').hidden = false; err.textContent = 'Digite o endereço que aparece na janela do servidor.'; return; }
     if (msg.tipo === 'entrar' && msg.codigo.length !== 4) { err.textContent = 'O código tem 4 letras.'; return; }
     try { localStorage.setItem('ptcg-servidor', end); } catch { /* tudo bem */ }
     $('#criar').disabled = $('#entrar').disabled = true;

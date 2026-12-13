@@ -201,6 +201,9 @@ button{font:inherit;color:inherit}
 .sala label{display:flex;flex-direction:column;gap:6px;font-weight:700}
 .sala input{font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid var(--linha);background:#0a2235;color:var(--ink)}
 .sala-ou{text-align:center;color:var(--suave)}
+.sala [hidden]{display:none}
+.sala-srv{margin:0;font-size:13px;color:var(--suave);text-align:center}
+.link{border:0;background:none;padding:4px;color:#9fe0ff;text-decoration:underline;cursor:pointer;font-size:13px}
 .sala-entrar{display:flex;gap:10px}.sala-entrar input{flex:1;text-transform:uppercase;letter-spacing:.2em;font-family:var(--tit)}
 .codigo-sala{font-family:var(--tit);font-size:clamp(64px,14vw,120px);color:var(--ouro);letter-spacing:.12em;text-shadow:0 6px 0 #05141f;line-height:1}
 
