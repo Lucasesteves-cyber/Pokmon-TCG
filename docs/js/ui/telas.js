@@ -2,38 +2,83 @@
 const app = $('#app');
 const jogo = { modoSolo: true, nomes: [], comps: [], disponiveis: new Set(), ativo: false };
 
+const ICONES_MENU = {
+  solo: '<rect x="4" y="7" width="16" height="12" rx="3"/><path d="M12 3v4M9 16h6"/><circle cx="9" cy="12" r="1.2" fill="currentColor"/><circle cx="15" cy="12" r="1.2" fill="currentColor"/>',
+  pvp: '<circle cx="8" cy="8" r="3"/><circle cx="16.5" cy="8" r="3"/><path d="M2.5 20c0-3.2 2.5-5.8 5.5-5.8s5.5 2.6 5.5 5.8M14.5 14.4c.6-.2 1.3-.3 2-.3 2.9 0 5 2.6 5 5.9"/>',
+  online: '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a4.8 4.8 0 0 1 6.4 0"/><circle cx="12" cy="19.3" r="1.3" fill="currentColor"/>'
+};
+const svgMenu = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+
 function telaMenu() {
   jogo.ativo = false;
   const exemplo = [['Blastoise','Água',120,70,'Wartortle',1,9],['Charizard','Fogo',130,90,'Charmeleon',1,6],['Venusaur','Planta',130,80,'Ivysaur',1,3]]
-    .map(l => { const c = CartaPokemonFactory.criar(modeloDe(l)); c.limiteEnergias = 7; c.energiasAnexadas = [1, 2, 3]; return c; });
+    .map(l => { const c = CartaPokemonFactory.criar(modeloDe(l)); c.limiteEnergias = 7; c.energiasAnexadas = [1, 2]; return c; });
   exemplo[0].hpAtual = 60;
-  const ranking = HistoricoPartidas.vitoriasPorJogador().slice(0, 5);
   const total = HistoricoPartidas.carregar().length;
-  app.innerHTML = `<div class="tela menu">
-    <div class="menu-esq">
-      <h1>Pokémon TCG<span>edição web</span></h1>
-      <p>Monte um time, tire cara ou coroa e derrube o Ativo do adversário. Quem pegar todos os prêmios primeiro leva.</p>
-      <div class="menu-bts">
-        <button class="btn" data-ir="solo">Jogar contra o Bot<small>sozinho</small></button>
-        <button class="btn fraco" data-ir="pvp" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)">Dois jogadores<small>no mesmo aparelho</small></button>
-        <button class="btn fraco" data-ir="online" style="color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.6)">Jogar online<small>cada um no seu aparelho</small></button>
-      </div>
-      ${total ? `<div class="placar"><h3>Placar deste aparelho</h3><ol>${ranking.map(([n, v]) => `<li><span>${esc(n)}</span><b>${v} vitória${v > 1 ? 's' : ''}</b></li>`).join('')}</ol><small style="opacity:.75">${total} partida${total > 1 ? 's' : ''} salva${total > 1 ? 's' : ''}</small></div>` : ''}
-      <details class="regras"><summary>Como jogar</summary><ul>
-        <li>Todo turno você compra 1 carta (menos no primeiro). Baralho vazio na hora de comprar é derrota.</li>
-        <li>Baixe Pokémon Básicos no Ativo ou no Banco (até 5) e evolua os que já estão em campo a partir do Turno 2.</li>
-        <li>Anexe 1 Energia por turno. As bolinhas douradas embaixo da carta são o custo do ataque e enchem conforme você anexa energia. Quanto mais forte o golpe, mais energia ele pede. Atacar encerra o turno.</li>
-        <li>As energias ficam no Pokémon quando ele evolui, então vale carregar o Básico antes de evoluir.</li>
-        <li>Água vence Fogo, Fogo vence Planta, Planta vence Água, e cada tipo tem suas vantagens: dano dobrado.</li>
-        <li>Recuar custa 1 energia (1 vez por turno). A carta Troca recua de graça.</li>
-        <li>Cada nocaute dá uma carta de prêmio (que vai para a sua mão). Vence quem pegar os ${Regras.QUANTIDADE_PREMIOS} prêmios ou deixar o outro sem Pokémon em campo.</li>
-      </ul></details>
+  const modos = [
+    ['solo', 'Jogar contra o Bot', 'Sozinho, contra o computador'],
+    ['pvp', 'Dois jogadores', 'Revezando no mesmo aparelho'],
+    ['online', 'Jogar online', 'Cada um no seu aparelho, com código de sala']
+  ];
+  const refletor = `<svg viewBox="0 0 120 80" aria-hidden="true"><rect x="2" y="2" width="116" height="58" rx="6" fill="#1a2740" stroke="#4a5d7e" stroke-width="3"/>
+    ${Array.from({ length: 12 }, (_, k) => `<circle cx="${17 + (k % 6) * 17.2}" cy="${18 + Math.floor(k / 6) * 24}" r="7.5" fill="#fffdf2"/>`).join('')}
+    <path d="M60 60v18" stroke="#4a5d7e" stroke-width="5"/></svg>`;
+  const brilho = (x, y, r) => `<path class="brilho" d="M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z" fill="#fff6c8"/>`;
+  app.innerHTML = `<div class="tela capa">
+    <div class="estadio" aria-hidden="true">
+      <div class="facho e"></div><div class="facho d"></div>
+      <div class="torcida"></div><div class="placas"></div><div class="campo"></div>
+      <div class="refletor e">${refletor}</div><div class="refletor d">${refletor}</div>
     </div>
-    <div class="menu-dir"><div class="leque">${exemplo.map(c => cartaHTML(c, { tam: 'm', attrs: 'tabindex="-1" aria-hidden="true"' })).join('')}</div></div>
+    <header class="capa-titulo">
+      <h1>Pokémon TCG</h1>
+      <div class="faixa"><span>Trading Card Game</span></div>
+      <p class="retro">Retro Battle</p>
+    </header>
+    <div class="capa-corpo">
+      <div class="capa-menu">
+        <nav class="modos" aria-label="Modos de jogo">${modos.map(([id, t, d], i) => `<button class="modo${i ? '' : ' pri'}" data-ir="${id}">
+          ${svgMenu(ICONES_MENU[id])}<span><b>${t}</b><small>${d}</small></span>${svgMenu('<path d="M9 6l6 6-6 6"/>')}</button>`).join('')}</nav>
+        <div class="menu-pe"><button data-ir="regras">Como jogar</button>${total ? `<button data-ir="placar">Placar (${total} partida${total > 1 ? 's' : ''})</button>` : ''}</div>
+      </div>
+      <div class="capa-cartas">
+        <svg class="elementos" viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="g-fogo" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d00" stop-opacity="0"/><stop offset=".4" stop-color="#ff6a00"/><stop offset="1" stop-color="#ffd23f"/></linearGradient>
+            <linearGradient id="g-agua" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1e88ff" stop-opacity="0"/><stop offset=".5" stop-color="#3fa9ff"/><stop offset="1" stop-color="#bfe6ff"/></linearGradient>
+            <linearGradient id="g-folha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9be15d"/><stop offset="1" stop-color="#2e9e47" stop-opacity="0"/></linearGradient>
+            <filter id="g-luz" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+          </defs>
+          <g filter="url(#g-luz)" fill="none" stroke-linecap="round">
+            <path d="M40 250C10 170 40 60 150 30" stroke="url(#g-fogo)" stroke-width="9"/>
+            <path d="M58 262C30 190 58 90 160 52" stroke="url(#g-fogo)" stroke-width="4" opacity=".8"/>
+            <path d="M30 270C120 300 250 300 330 262" stroke="url(#g-agua)" stroke-width="8"/>
+            <path d="M60 282C150 302 240 296 300 276" stroke="url(#g-agua)" stroke-width="3.5" opacity=".8"/>
+            <path d="M300 20C380 60 400 160 360 250" stroke="url(#g-folha)" stroke-width="7"/>
+          </g>
+          <g fill="#7fd35a">
+            <path d="M372 70q16-6 20 8q-14 8-20-8z"/><path d="M386 140q14 4 10 18q-14-2-10-18z"/><path d="M356 34q12-10 22 0q-12 10-22 0z"/>
+          </g>
+          ${brilho(60, 40, 9)}${brilho(352, 18, 7)}${brilho(20, 150, 6)}${brilho(390, 210, 8)}${brilho(200, 8, 6)}${brilho(250, 292, 7)}
+        </svg>
+        <div class="leque">${exemplo.map(c => cartaHTML(c, { tam: 'm', attrs: 'tabindex="-1" aria-hidden="true"' })).join('')}</div>
+      </div>
+    </div>
   </div>`;
   app.querySelector('[data-ir=solo]').onclick = () => fluxoNovoJogo(true);
   app.querySelector('[data-ir=pvp]').onclick = () => fluxoNovoJogo(false);
   app.querySelector('[data-ir=online]').onclick = () => fluxoOnline();
+  app.querySelector('[data-ir=regras]').onclick = () => mostrar('Como jogar', `<ul class="regras">
+    <li>Todo turno você compra 1 carta (menos no primeiro). Baralho vazio na hora de comprar é derrota.</li>
+    <li>Baixe Pokémon Básicos no Ativo ou no Banco (até ${Regras.LIMITE_BANCO}) e evolua os que já estão em campo a partir do Turno ${Regras.TURNO_MINIMO}.</li>
+    <li>Anexe 1 Energia por turno. As bolinhas douradas embaixo da carta são o custo do ataque e enchem conforme você anexa energia. Atacar encerra o turno.</li>
+    <li>As energias ficam no Pokémon quando ele evolui, então vale carregar o Básico antes de evoluir.</li>
+    <li>Água vence Fogo, Fogo vence Planta, Planta vence Água, e cada tipo tem suas vantagens: dano dobrado.</li>
+    <li>Recuar custa ${Regras.CUSTO_RECUO} energia (1 vez por turno). A carta Troca recua de graça.</li>
+    <li>Cada nocaute dá uma carta de prêmio, que vai para a sua mão. Vence quem pegar os ${Regras.QUANTIDADE_PREMIOS} prêmios ou deixar o outro sem Pokémon em campo.</li></ul>`);
+  const bPlacar = app.querySelector('[data-ir=placar]');
+  if (bPlacar) bPlacar.onclick = () => mostrar('Placar deste aparelho', `<ol class="ranking">${HistoricoPartidas.vitoriasPorJogador().slice(0, 10)
+    .map(([n, v]) => `<li><span>${esc(n)}</span><b>${v} vitória${v > 1 ? 's' : ''}</b></li>`).join('')}</ol>`);
 }
 
 function telaNome(titulo, padrao, proibido) {
