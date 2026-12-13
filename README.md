@@ -66,6 +66,10 @@ O servidor **não tem uma cópia das regras**: ele carrega os mesmos arquivos do
 
 Pelo terminal, o mesmo: `cd servidor`, `npm install` (uma vez) e `npm start`.
 
+**Atualizar o servidor:** se o projeto foi baixado com `git clone`, o `iniciar-servidor.bat` faz `git pull` sozinho toda vez que liga.
+
+**Jogar de fora de casa (link público):** dê dois cliques em `servidor/iniciar-com-internet.bat`. Na primeira vez ele instala o `cloudflared` (Cloudflare Tunnel, gratuito); depois liga o servidor e mostra um link `https://....trycloudflare.com`. Quem abrir esse link, de qualquer internet, joga no seu servidor. O link muda cada vez que você liga o túnel.
+
 ---
 
 ## 📁 Estrutura de pastas da versão Java (pacotes)

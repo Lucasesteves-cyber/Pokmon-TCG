@@ -5,11 +5,12 @@
 const Online = {
   ws: null, fila: [], processando: false, saindo: false, aoSala: null, aoErro: null, eraMinhaVez: false,
 
-  conectar(endereco) {
+  /** seguro = true usa wss:// (obrigatório quando o jogo foi aberto por um link https, como o do túnel). */
+  conectar(endereco, seguro) {
     this.saindo = false;
     return new Promise((ok, falha) => {
       let ws;
-      try { ws = new WebSocket(`ws://${endereco}/ws`); } catch { falha(new Error('Endereço inválido.')); return; }
+      try { ws = new WebSocket(`${seguro ? 'wss' : 'ws'}://${endereco}/ws`); } catch { falha(new Error('Endereço inválido.')); return; }
       const tempo = setTimeout(() => { ws.close(); falha(new Error('O servidor não respondeu.')); }, 6000);
       ws.onopen = () => { clearTimeout(tempo); this.ws = ws; ok(); };
       ws.onerror = () => { clearTimeout(tempo); falha(new Error('Não deu para conectar.')); };
@@ -84,13 +85,15 @@ function telaSala(nome, comp) {
   let salvo = '';
   try { salvo = localStorage.getItem('ptcg-servidor') || ''; } catch { /* sem localStorage */ }
   // Aberto pelo endereço do notebook (http://192.168...:3000): o servidor é ele mesmo, não precisa perguntar.
-  const peloServidor = location.protocol === 'http:';
+  // Também vale para o link do túnel (https://...trycloudflare.com), que leva ao mesmo servidor.
+  const noGitHub = /github\.io$/.test(location.hostname);
+  const peloServidor = /^https?:$/.test(location.protocol) && !noGitHub;
   const padrao = peloServidor ? location.host : salvo;
   app.innerHTML = `<div class="tela passo"><h2>Jogar online</h2>
     <p class="dica">Crie uma sala ou entre com o código que o outro jogador te passou.</p>
-    ${location.protocol === 'https:' ? '<p class="aviso">Por aqui (site com https) o navegador bloqueia a conexão com o notebook. Abra o jogo pelo endereço que o servidor mostra, tipo http://192.168.0.15:3000.</p>' : ''}
+    ${noGitHub ? '<p class="aviso">Pelo link do GitHub Pages só dá para entrar com o link público do servidor (o https://... que aparece na janela do túnel). Em casa, o mais fácil é abrir direto o endereço 192.168... do servidor.</p>' : ''}
     <div class="sala">
-      <label ${peloServidor ? 'hidden' : ''} id="campo-srv">Endereço do servidor<input id="srv" value="${esc(padrao)}" placeholder="192.168.0.15:3000" autocomplete="off" inputmode="url"></label>
+      <label ${peloServidor ? 'hidden' : ''} id="campo-srv">Endereço do servidor<input id="srv" value="${esc(padrao)}" placeholder="192.168.0.15:3000 ou https://….trycloudflare.com" autocomplete="off" inputmode="url"></label>
       <div class="sala-entrar"><input id="cod" maxlength="4" placeholder="Código" autocomplete="off" aria-label="Código da sala"><button class="btn" id="entrar">Entrar na sala</button></div>
       <div class="sala-ou">ou</div>
       <button class="btn" id="criar">Criar uma sala<small>e passar o código para o outro</small></button>
@@ -105,16 +108,19 @@ function telaSala(nome, comp) {
   $('#voltar').onclick = () => { Online.sair(); telaMenu(); };
   const ir = async msg => {
     const err = $('#err'); err.textContent = '';
-    const end = $('#srv').value.trim().replace(/^(https?|wss?):\/\//, '').replace(/\/.*$/, '');
+    const bruto = $('#srv').value.trim();
+    const seguro = /^(https|wss):\/\//i.test(bruto) || (peloServidor && location.protocol === 'https:' && bruto === location.host);
+    const end = bruto.replace(/^(https?|wss?):\/\//i, '').replace(/\/.*$/, '');
     if (!end) { $('#campo-srv').hidden = false; err.textContent = 'Digite o endereço que aparece na janela do servidor.'; return; }
     if (msg.tipo === 'entrar' && msg.codigo.length !== 4) { err.textContent = 'O código tem 4 letras.'; return; }
-    try { localStorage.setItem('ptcg-servidor', end); } catch { /* tudo bem */ }
+    try { localStorage.setItem('ptcg-servidor', bruto); } catch { /* tudo bem */ }
     $('#criar').disabled = $('#entrar').disabled = true;
     Online.sair();
-    try { await Online.conectar(end); }
+    try { await Online.conectar(end, seguro); }
     catch { err.textContent = `Não consegui falar com o servidor em ${end}. Ele está ligado? O endereço está certo?`; $('#criar').disabled = $('#entrar').disabled = false; return; }
     Online.aoErro = m => { err.textContent = m; $('#criar').disabled = $('#entrar').disabled = false; Online.sair(); };
-    Online.aoSala = (codigo, enderecos) => telaEspera(codigo, /^(localhost|127\.)/.test(end) && enderecos.length ? enderecos : [end]);
+    Online.aoSala = (codigo, enderecos) => telaEspera(codigo, /^(localhost|127\.)/.test(end) && enderecos.length
+      ? enderecos.map(e => 'http://' + e) : [(seguro ? 'https://' : 'http://') + end]);
     Online.enviar({ ...msg, nome, comp });
   };
   $('#criar').onclick = () => ir({ tipo: 'criar' });
@@ -126,7 +132,7 @@ function telaEspera(codigo, enderecos) {
   app.innerHTML = `<div class="tela passo"><h2>Sala criada</h2>
     <p class="dica">Passe este código para o outro jogador.</p>
     <div class="codigo-sala" aria-label="Código da sala">${esc(codigo)}</div>
-    <p class="dica">Ele abre <b>${enderecos.map(e => 'http://' + esc(e)).join('</b> ou <b>')}</b> no celular ou no computador, escolhe <b>Jogar online</b> e entra com o código.<br>Esperando o outro jogador…</p>
+    <p class="dica">Ele abre <b>${enderecos.map(esc).join('</b> ou <b>')}</b> no celular ou no computador, escolhe <b>Jogar online</b> e entra com o código.<br>Esperando o outro jogador…</p>
     <button class="btn fraco" id="cancelar">Cancelar</button></div>`;
   $('#cancelar').onclick = () => { Online.sair(); telaMenu(); };
 }
