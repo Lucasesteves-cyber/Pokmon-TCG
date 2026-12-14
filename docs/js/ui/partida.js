@@ -65,7 +65,7 @@ function tentarBot(fn) {
   catch (e) { if (e instanceof JogadaInvalidaException) { jogo.log.push('Bot (jogada ignorada): ' + e.message); return false; } throw e; }
 }
 function verificarVitoria(atk, def) {
-  const motivo = !atk.premios.length ? `Conquistou os ${QUANTIDADE_PREMIOS} prêmios!` : def.semPokemonEmCampo() ? 'Não sobrou nenhum Pokémon em campo do adversário.' : null;
+  const motivo = Regras.VENCE_COM_PREMIOS && !atk.premios.length ? `Conquistou os ${QUANTIDADE_PREMIOS} prêmios!` : def.semPokemonEmCampo() ? 'Não sobrou nenhum Pokémon em campo do adversário.' : null;
   if (!motivo) return false;
   fimDeJogo(atk, def, motivo); return true;
 }

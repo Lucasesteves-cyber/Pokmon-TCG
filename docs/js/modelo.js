@@ -178,7 +178,7 @@ class Jogador {
     if (this.premios.length) {
       const premio = this.premios.shift();
       this.mao.push(premio);
-      this.notificar(TipoEvento.PREMIO, `${this.nome} pegou um prêmio: ${premio.nome} foi para a mão. (faltam ${this.premios.length})`);
+      this.notificar(TipoEvento.PREMIO, `${this.nome} pegou um prêmio: ${premio.nome} foi para a mão. ${this.premios.length ? `(faltam ${this.premios.length})` : Regras.VENCE_COM_PREMIOS ? '(era o último!)' : '(era o último, mas a partida continua!)'}`);
     }
     if (oponente.banco.length) {
       oponente.pokemonAtivo = oponente.banco.shift();

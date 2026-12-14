@@ -140,7 +140,7 @@ class Sala {
 
     // Atacar encerra o turno (e pode encerrar a partida).
     const ataque = { de: i, dano: hpAntes - alvo.hpAtual, superEf, ko: alvo.nocauteado };
-    const motivo = !j.premios.length ? `Conquistou os ${R.Regras.QUANTIDADE_PREMIOS} prêmios!`
+    const motivo = R.Regras.VENCE_COM_PREMIOS && !j.premios.length ? `Conquistou os ${R.Regras.QUANTIDADE_PREMIOS} prêmios!`
       : o.semPokemonEmCampo() ? 'Não sobrou nenhum Pokémon em campo do adversário.' : null;
     if (motivo) return this.encerrar(i, motivo, ataque);
     this.difundir(ataque);

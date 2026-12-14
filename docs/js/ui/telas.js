@@ -75,7 +75,7 @@ function telaMenu() {
     <li>As energias ficam no Pokémon quando ele evolui, então vale carregar o Básico antes de evoluir.</li>
     <li>Água vence Fogo, Fogo vence Planta, Planta vence Água, e cada tipo tem suas vantagens: dano dobrado.</li>
     <li>Recuar custa ${Regras.CUSTO_RECUO} energia (1 vez por turno). A carta Troca recua de graça.</li>
-    <li>Cada nocaute dá uma carta de prêmio, que vai para a sua mão. Vence quem pegar os ${Regras.QUANTIDADE_PREMIOS} prêmios ou deixar o outro sem Pokémon em campo.</li></ul>`);
+    <li>Cada nocaute dá uma carta de prêmio, que vai para a sua mão (são ${Regras.QUANTIDADE_PREMIOS}). ${Regras.VENCE_COM_PREMIOS ? `Vence quem pegar os ${Regras.QUANTIDADE_PREMIOS} prêmios ou deixar o outro sem Pokémon em campo.` : 'Acabar os prêmios não encerra a partida: vence quem deixar o outro sem Pokémon em campo, ou quando o adversário não tiver mais cartas para comprar.'}</li></ul>`);
   const bPlacar = app.querySelector('[data-ir=placar]');
   if (bPlacar) bPlacar.onclick = () => mostrar('Placar deste aparelho', `<ol class="ranking">${HistoricoPartidas.vitoriasPorJogador().slice(0, 10)
     .map(([n, v]) => `<li><span>${esc(n)}</span><b>${v} vitória${v > 1 ? 's' : ''}</b></li>`).join('')}</ol>`);

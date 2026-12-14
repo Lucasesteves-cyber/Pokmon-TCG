@@ -43,6 +43,7 @@ docs/
 **O que mudou em relação ao Java** (para deixar as partidas mais longas e estratégicas):
 - **Custo de energia no ataque:** ataques de até 40 de dano custam 1 energia, os mais fortes custam 2. As bolinhas douradas embaixo da carta mostram o custo.
 - **Prêmios de verdade:** 3 cartas saem do topo do baralho viradas para baixo; cada nocaute dá uma delas para a sua mão (no Java eram 2 Troféus sem efeito).
+- **Acabar os prêmios não encerra a partida:** vence quem deixar o outro sem Pokémon em campo (ou sem cartas para comprar). Para voltar à regra antiga, `VENCE_COM_PREMIOS: true` em `regras.js`.
 - **Tabela de fraquezas ampliada:** o triângulo Água > Fogo > Planta continua, e os outros tipos (Elétrico, Terra, Psíquico...) também têm vantagens no time customizado.
 - **Sem Ativo, um Pokémon do Banco sobe de graça.**
 - **Bot mais esperto:** evolui o Banco também, se cura, prepara energia no Pokémon mais forte e recua quando o Ativo não consegue atacar.

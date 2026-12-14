@@ -9,6 +9,7 @@ const Regras = Object.freeze({
   LIMITE_BARALHO: 40,       // cartas de Pokémon por time
   TAMANHO_MAO_INICIAL: 6,
   QUANTIDADE_PREMIOS: 3,    // cartas de prêmio separadas do baralho (no Java eram 2 Troféus)
+  VENCE_COM_PREMIOS: false, // true = pegar todos os prêmios encerra a partida (regra do Java); false = o jogo continua
   COPIAS_BASICO: 4,
   COPIAS_EVOLUCAO: 2,
 
